@@ -1,0 +1,232 @@
+/* CONFIGURACION GENERAL */
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #f1f4f9;
+    color: #263445;
+}
+
+
+/* ENCABEZADO */
+
+.app-header {
+    background: linear-gradient(135deg, #172b4d, #304d78);
+    color: white;
+    padding: 35px 0;
+    box-shadow: 0 3px 12px rgba(0, 0, 0, 0.15);
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+.header-label {
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    color: #a9c4e8;
+}
+
+.app-header h1 {
+    font-size: 28px;
+    font-weight: bold;
+    margin: 10px 0;
+}
+
+.app-header p {
+    margin: 0;
+    color: #dce6f5;
+}
+
+.header-badge {
+    border: 1px solid rgba(255,255,255,0.4);
+    padding: 10px 16px;
+    border-radius: 8px;
+    font-size: 11px;
+    letter-spacing: 1px;
+    white-space: nowrap;
+}
+
+
+/* TARJETAS */
+
+.app-card {
+    border: none;
+    border-radius: 12px;
+    box-shadow: 0 3px 14px rgba(0,0,0,0.07);
+}
+
+.app-card .card-body {
+    padding: 25px;
+}
+
+
+/* TITULOS */
+
+.section-heading {
+    margin-bottom: 22px;
+}
+
+.section-heading h2 {
+    color: #243b64;
+    font-size: 21px;
+    font-weight: bold;
+    margin-bottom: 8px;
+}
+
+.section-heading p {
+    color: #7a8797;
+    font-size: 14px;
+    margin-bottom: 0;
+}
+
+
+/* FORMULARIO */
+
+.form-label {
+    font-weight: bold;
+    color: #34445a;
+    font-size: 14px;
+}
+
+.form-control {
+    padding: 11px 13px;
+    border: 1px solid #d5dce6;
+    border-radius: 7px;
+    font-size: 14px;
+}
+
+.form-control:focus {
+    border-color: #3478db;
+    box-shadow: 0 0 0 0.2rem rgba(52,120,219,0.12);
+}
+
+
+/* BOTONES */
+
+.btn {
+    border-radius: 7px;
+    padding: 10px 17px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.btn-primary {
+    background: #294875;
+    border-color: #294875;
+}
+
+.btn-primary:hover {
+    background: #1b3355;
+    border-color: #1b3355;
+}
+
+
+/* TABLA */
+
+.table {
+    margin-bottom: 0;
+    font-size: 14px;
+}
+
+.table thead th {
+    background: #243b64;
+    color: white;
+    padding: 15px 12px;
+    white-space: nowrap;
+    font-weight: 600;
+}
+
+.table tbody td {
+    padding: 13px 12px;
+    color: #34445a;
+}
+
+.table tbody tr:hover {
+    background: #f1f5fb;
+}
+
+
+/* MENSAJES */
+
+#mensaje:empty {
+    display: none;
+}
+
+#mensaje .alert {
+    border-radius: 8px;
+}
+
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .header-badge {
+        display: none;
+    }
+
+    .app-header h1 {
+        font-size: 23px;
+    }
+
+    .app-card .card-body {
+        padding: 18px;
+    }
+
+    .table {
+        min-width: 700px;
+    }
+
+}
+/* =====================================
+   TABLA RESPONSIVA
+===================================== */
+
+.table-responsive {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto !important;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+}
+
+.table-responsive .table {
+    min-width: 900px;
+    width: 100%;
+    margin-bottom: 0;
+}
+
+/* CELULARES Y TABLETS */
+
+@media screen and (max-width: 768px) {
+
+    .table-responsive {
+        display: block;
+        width: 100%;
+        overflow-x: auto !important;
+    }
+
+    .table-responsive .table {
+        min-width: 900px;
+    }
+
+    .table-responsive th,
+    .table-responsive td {
+        white-space: nowrap;
+    }
+
+}
