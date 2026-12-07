@@ -34,8 +34,15 @@ Aplicación web para registrar, consultar y administrar estudiantes.
 5. Abrir la aplicación en el navegador.
 
 ## Endpoints
-- GET /api/estudiantes
-- POST /api/estudiantes
+
+El sistema cuenta con una API REST para gestionar
+la información de los estudiantes.
+
+- GET /api/estudiantes: listar estudiantes.
+- GET /api/estudiantes/{id}: buscar estudiante por ID.
+- POST /api/estudiantes: registrar un estudiante.
+- PUT /api/estudiantes/{id}: actualizar información.
+- DELETE /api/estudiantes/{id}: eliminar estudiante.
 
 ## Autor
 Miguel Vilca
