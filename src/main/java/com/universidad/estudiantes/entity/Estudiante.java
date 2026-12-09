@@ -1,11 +1,10 @@
 package com.universidad.estudiantes.entity;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import jakarta.persistence.*;
+import jakarta.validation.constraints.Email;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.Size;
 
 @Entity
 @Table(name = "estudiantes")
@@ -15,25 +14,34 @@ public class Estudiante {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Los nombres son obligatorios")
+    @Size(min = 2, max = 100, message = "Los nombres deben tener entre 2 y 100 caracteres")
     @Column(nullable = false, length = 100)
     private String nombres;
 
+    @NotBlank(message = "Los apellidos son obligatorios")
+    @Size(min = 2, max = 100, message = "Los apellidos deben tener entre 2 y 100 caracteres")
     @Column(nullable = false, length = 100)
     private String apellidos;
 
+    @NotBlank(message = "El DNI es obligatorio")
+    @Pattern(regexp = "\\d{8}", message = "El DNI debe tener exactamente 8 dígitos")
     @Column(nullable = false, unique = true, length = 8)
     private String dni;
 
+    @NotBlank(message = "El correo es obligatorio")
+    @Email(message = "Ingrese un correo electrónico válido")
+    @Size(max = 150, message = "El correo no debe superar los 150 caracteres")
     @Column(nullable = false, unique = true, length = 150)
     private String correo;
 
+    @Size(max = 100, message = "La carrera no debe superar los 100 caracteres")
     @Column(length = 100)
     private String carrera;
 
     public Estudiante() {
     }
 
-    // GET Y SET ID
     public Long getId() {
         return id;
     }
@@ -42,7 +50,6 @@ public class Estudiante {
         this.id = id;
     }
 
-    // GET Y SET NOMBRES
     public String getNombres() {
         return nombres;
     }
@@ -51,7 +58,6 @@ public class Estudiante {
         this.nombres = nombres;
     }
 
-    // GET Y SET APELLIDOS
     public String getApellidos() {
         return apellidos;
     }
@@ -60,7 +66,6 @@ public class Estudiante {
         this.apellidos = apellidos;
     }
 
-    // GET Y SET DNI
     public String getDni() {
         return dni;
     }
@@ -69,7 +74,6 @@ public class Estudiante {
         this.dni = dni;
     }
 
-    // GET Y SET CORREO
     public String getCorreo() {
         return correo;
     }
@@ -78,7 +82,6 @@ public class Estudiante {
         this.correo = correo;
     }
 
-    // GET Y SET CARRERA
     public String getCarrera() {
         return carrera;
     }
