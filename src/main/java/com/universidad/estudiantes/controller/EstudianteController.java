@@ -2,7 +2,10 @@ package com.universidad.estudiantes.controller;
 
 import com.universidad.estudiantes.entity.Estudiante;
 import com.universidad.estudiantes.repository.EstudianteRepository;
+import com.universidad.estudiantes.exception.RecursoNoEncontradoException;
+import com.universidad.estudiantes.exception.RecursoDuplicadoException;
 
+import jakarta.validation.Valid;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -22,7 +25,14 @@ public class EstudianteController {
     // CREATE: registrar estudiante
     @PostMapping
     public ResponseEntity<Estudiante> registrar(
-            @RequestBody Estudiante estudiante) {
+            @Valid @RequestBody Estudiante estudiante) {
+
+        if (repository.existsByDni(estudiante.getDni())) {
+            throw new RecursoDuplicadoException(
+                    "Ya existe un estudiante con DNI " 
+                    + estudiante.getDni()
+            );
+        }
 
         estudiante.setId(null);
 
@@ -43,31 +53,47 @@ public class EstudianteController {
     public ResponseEntity<Estudiante> buscarPorId(
             @PathVariable Long id) {
 
-        return repository.findById(id)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+        Estudiante estudiante = repository.findById(id)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException(
+                                "No existe el estudiante con ID " + id
+                        )
+                );
+
+        return ResponseEntity.ok(estudiante);
     }
 
     // UPDATE: actualizar estudiante
     @PutMapping("/{id}")
     public ResponseEntity<Estudiante> actualizar(
             @PathVariable Long id,
-            @RequestBody Estudiante datos) {
+            @Valid @RequestBody Estudiante datos) {
 
-        return repository.findById(id)
-                .map(estudiante -> {
+        Estudiante estudiante = repository.findById(id)
+                .orElseThrow(() ->
+                        new RecursoNoEncontradoException(
+                                "No existe el estudiante con ID " + id
+                        )
+                );
 
-                    estudiante.setNombres(datos.getNombres());
-                    estudiante.setApellidos(datos.getApellidos());
-                    estudiante.setDni(datos.getDni());
-                    estudiante.setCorreo(datos.getCorreo());
-                    estudiante.setCarrera(datos.getCarrera());
+        if (!estudiante.getDni().equals(datos.getDni())
+                && repository.existsByDni(datos.getDni())) {
 
-                    return ResponseEntity.ok(
-                            repository.save(estudiante)
-                    );
-                })
-                .orElse(ResponseEntity.notFound().build());
+            throw new RecursoDuplicadoException(
+                    "Ya existe un estudiante con DNI "
+                    + datos.getDni()
+            );
+        }
+
+        estudiante.setNombres(datos.getNombres());
+        estudiante.setApellidos(datos.getApellidos());
+        estudiante.setDni(datos.getDni());
+        estudiante.setCorreo(datos.getCorreo());
+        estudiante.setCarrera(datos.getCarrera());
+
+        return ResponseEntity.ok(
+                repository.save(estudiante)
+        );
     }
 
     // DELETE: eliminar estudiante
@@ -76,7 +102,9 @@ public class EstudianteController {
             @PathVariable Long id) {
 
         if (!repository.existsById(id)) {
-            return ResponseEntity.notFound().build();
+            throw new RecursoNoEncontradoException(
+                    "No existe el estudiante con ID " + id
+            );
         }
 
         repository.deleteById(id);
