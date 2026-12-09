@@ -173,17 +173,27 @@ Resultado obtenido:
 
 ### Pruebas manuales
 
-- Registro de estudiantes con datos válidos.
-- Validación de nombres vacíos.
-- Validación del DNI.
-- Validación del correo electrónico.
-- Validación de longitud de carrera.
-- Control de DNI duplicado.
-- Consulta de estudiantes inexistentes.
-- Manejo de fallos de conexión.
-- Visualización segura de etiquetas HTML como texto.
+Las pruebas manuales se realizaron en el entorno local
+y en la aplicación publicada en Railway.
 
-Los casos fueron comprobados en el entorno local.
+| N.º | Caso de prueba | Local | Railway |
+|---|---|---|---|
+| 1 | Registro con datos válidos | Aprobado | Aprobado |
+| 2 | Nombres vacíos | Aprobado | Aprobado |
+| 3 | DNI inválido | Aprobado | Aprobado |
+| 4 | Correo inválido | Aprobado | Aprobado |
+| 5 | Longitud de carrera inválida | Aprobado | Aprobado |
+| 6 | DNI duplicado | Aprobado | Aprobado |
+| 7 | Estudiante inexistente | Aprobado | Aprobado |
+| 8 | Fallo de conexión | Aprobado | Aprobado |
+| 9 | Visualización segura de etiquetas HTML | Aprobado | Aprobado |
+
+La prueba de fallo de conexión en Railway se realizó
+desconectando temporalmente el acceso a internet,
+sin detener el servicio publicado.
+
+Los registros ficticios utilizados durante las pruebas
+fueron eliminados al finalizar.
 
 ## Seguridad
 
@@ -215,6 +225,20 @@ Estas medidas corresponden a la seguridad básica de la
 práctica y no incluyen autenticación ni autorización
 de usuarios.
 
+La aplicación pública es de uso académico y solamente
+debe utilizar datos ficticios.
+
+## Control de versiones
+
+El proyecto utiliza Git y GitHub para el control de versiones.
+
+Las mejoras de la Semana 15 fueron desarrolladas en la rama:
+
+- feature/practica-15
+
+Posteriormente, los cambios fueron fusionados con la rama
+principal main y publicados en GitHub.
+
 ## Despliegue
 
 El proyecto utiliza GitHub para el control de versiones,
@@ -224,8 +248,33 @@ para el alojamiento y TiDB Cloud para la base de datos.
 El frontend y la API REST se encuentran integrados
 en una misma aplicación Spring Boot.
 
-La versión mejorada de la Semana 15 está pendiente
-de redespliegue y verificación pública.
+La versión mejorada de la Semana 15 fue desplegada
+y verificada correctamente en Railway.
+
+### Aplicación publicada
+
+https://sistema-gestion-estudiantes-semana14-production-69298732.up.railway.app/
+
+### Repositorio GitHub
+
+https://github.com/miguel1995877/sistema-gestion-estudiantes-semana14
+
+## Resultados finales
+
+- Validaciones del backend implementadas.
+- Validaciones del frontend implementadas.
+- Manejo global de excepciones implementado.
+- Medidas básicas de seguridad implementadas.
+- 7 de 7 pruebas automatizadas aprobadas.
+- 9 de 9 casos de pruebas manuales locales aprobados.
+- 9 de 9 casos de pruebas manuales en internet aprobados.
+- Documentación actualizada.
+- Cambios fusionados con la rama main.
+- Redespliegue exitoso en Railway.
+- Conexión con TiDB Cloud verificada.
+
+La implementación técnica de la práctica de la Semana 15
+se encuentra finalizada.
 
 ## Autor
 
