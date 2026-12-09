@@ -73,30 +73,57 @@ function obtenerDatosFormulario() {
 
 function validarEstudiante(estudiante) {
 
+    const errores = [];
+
     if (
         !estudiante.nombres ||
-        !estudiante.apellidos ||
-        !estudiante.dni ||
-        !estudiante.correo
+        estudiante.nombres.length < 2 ||
+        estudiante.nombres.length > 100
     ) {
 
-        return "Todos los campos son obligatorios.";
+        errores.push(
+            "Los nombres deben tener entre 2 y 100 caracteres."
+        );
+
+    }
+
+    if (
+        !estudiante.apellidos ||
+        estudiante.apellidos.length < 2 ||
+        estudiante.apellidos.length > 100
+    ) {
+
+        errores.push(
+            "Los apellidos deben tener entre 2 y 100 caracteres."
+        );
 
     }
 
     if (!/^[0-9]{8}$/.test(estudiante.dni)) {
 
-        return "El DNI debe tener exactamente 8 dígitos numéricos.";
+        errores.push(
+            "El DNI debe tener exactamente 8 dígitos numéricos."
+        );
 
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(estudiante.correo)) {
 
-        return "Ingresa un correo electrónico válido.";
+        errores.push(
+            "Ingresa un correo electrónico válido."
+        );
 
     }
 
-    return null;
+    if (estudiante.correo.length > 150) {
+
+        errores.push(
+            "El correo no debe superar los 150 caracteres."
+        );
+
+    }
+
+    return errores;
 
 }
 
@@ -105,34 +132,99 @@ function validarEstudiante(estudiante) {
 // VERIFICAR RESPUESTAS DEL SERVIDOR
 // ==========================================
 
-function verificarRespuesta(respuesta, operacion) {
+async function verificarRespuesta(respuesta) {
 
     if (respuesta.ok) {
+
         return;
+
+    }
+
+    let errorAPI = null;
+
+    try {
+
+        errorAPI = await respuesta.json();
+
+    } catch {
+
+        // La respuesta podría no contener JSON.
+
+    }
+
+    if (respuesta.status >= 500) {
+
+        throw new Error(
+            "Ocurrió un error interno. Intente nuevamente."
+        );
+
+    }
+
+    if (errorAPI?.detalles) {
+
+        const detalles = Object.values(errorAPI.detalles)
+            .filter(Boolean)
+            .join(" ");
+
+        if (detalles) {
+
+            throw new Error(detalles);
+
+        }
+
+    }
+
+    if (errorAPI?.mensaje) {
+
+        throw new Error(errorAPI.mensaje);
+
+    }
+
+    if (respuesta.status === 400) {
+
+        throw new Error("Los datos ingresados son inválidos.");
+
     }
 
     if (respuesta.status === 404) {
 
-        throw new Error(
-            "El estudiante no existe o ya fue eliminado."
-        );
+        throw new Error("El estudiante no existe.");
 
     }
 
-    if (
-        respuesta.status === 500 &&
-        (operacion === "registrar" || operacion === "actualizar")
-    ) {
+    if (respuesta.status === 409) {
 
-        throw new Error(
-            "No se pudo guardar. Verifica que el DNI y el correo no estén repetidos."
-        );
+        throw new Error("El estudiante ya se encuentra registrado.");
 
     }
 
     throw new Error(
         `Error del servidor. Código HTTP: ${respuesta.status}`
     );
+
+}
+
+
+// ==========================================
+// MANEJAR ERRORES DE CONEXIÓN
+// ==========================================
+
+function manejarError(error) {
+
+    console.error(error);
+
+    if (error instanceof TypeError) {
+
+        mostrarMensaje(
+            "No se pudo conectar con el servidor. Intente más tarde.",
+            "danger"
+        );
+
+    } else {
+
+        mostrarMensaje(error.message, "danger");
+
+    }
 
 }
 
@@ -147,15 +239,15 @@ async function cargarEstudiantes() {
 
         const respuesta = await fetch(API_URL);
 
-        verificarRespuesta(respuesta, "listar");
+        await verificarRespuesta(respuesta);
 
         estudiantesActuales = await respuesta.json();
 
         mostrarEstudiantes(estudiantesActuales);
 
-    } catch (error) {
+        return true;
 
-        console.error(error);
+    } catch (error) {
 
         estudiantesActuales = [];
 
@@ -167,12 +259,12 @@ async function cargarEstudiantes() {
         celda.colSpan = 6;
         celda.className = "text-center text-danger";
 
-        celda.textContent = "No se pudieron cargar los estudiantes.";
+        celda.textContent =
+            "No se pudieron cargar los estudiantes.";
 
-        mostrarMensaje(
-            "Error de conexión. Verifica que el backend esté funcionando.",
-            "danger"
-        );
+        manejarError(error);
+
+        return false;
 
     }
 
@@ -181,6 +273,7 @@ async function cargarEstudiantes() {
 
 // ==========================================
 // MOSTRAR ESTUDIANTES EN LA TABLA
+// PROTECCIÓN CONTRA XSS
 // ==========================================
 
 function mostrarEstudiantes(estudiantes) {
@@ -282,11 +375,11 @@ async function registrarEstudiante(evento) {
 
     const estudiante = obtenerDatosFormulario();
 
-    const error = validarEstudiante(estudiante);
+    const errores = validarEstudiante(estudiante);
 
-    if (error) {
+    if (errores.length > 0) {
 
-        mostrarMensaje(error, "warning");
+        mostrarMensaje(errores.join(" "), "warning");
 
         return;
 
@@ -306,22 +399,24 @@ async function registrarEstudiante(evento) {
 
         });
 
-        verificarRespuesta(respuesta, "registrar");
+        await verificarRespuesta(respuesta);
 
         limpiarFormulario();
 
-        await cargarEstudiantes();
+        const listaActualizada = await cargarEstudiantes();
 
-        mostrarMensaje(
-            "Estudiante registrado correctamente.",
-            "success"
-        );
+        if (listaActualizada) {
+
+            mostrarMensaje(
+                "Estudiante registrado correctamente.",
+                "success"
+            );
+
+        }
 
     } catch (error) {
 
-        console.error(error);
-
-        mostrarMensaje(error.message, "danger");
+        manejarError(error);
 
     }
 
@@ -430,18 +525,17 @@ async function actualizarEstudiante() {
 
     const estudiante = obtenerDatosFormulario();
 
-    const error = validarEstudiante(estudiante);
+    const errores = validarEstudiante(estudiante);
 
-    if (error) {
+    if (errores.length > 0) {
 
-        mostrarMensaje(error, "warning");
+        mostrarMensaje(errores.join(" "), "warning");
 
         return;
 
     }
 
-    // Recuperar la carrera original para no perderla
-    // si el estudiante ya tenía una registrada.
+    // CONSERVAR LA CARRERA ORIGINAL
 
     const original = estudiantesActuales.find(
         e => String(e.id) === String(id)
@@ -467,22 +561,24 @@ async function actualizarEstudiante() {
 
         });
 
-        verificarRespuesta(respuesta, "actualizar");
+        await verificarRespuesta(respuesta);
 
         limpiarFormulario();
 
-        await cargarEstudiantes();
+        const listaActualizada = await cargarEstudiantes();
 
-        mostrarMensaje(
-            "Estudiante actualizado correctamente.",
-            "success"
-        );
+        if (listaActualizada) {
+
+            mostrarMensaje(
+                "Estudiante actualizado correctamente.",
+                "success"
+            );
+
+        }
 
     } catch (error) {
 
-        console.error(error);
-
-        mostrarMensaje(error.message, "danger");
+        manejarError(error);
 
     }
 
@@ -513,7 +609,7 @@ async function eliminarEstudiante(id) {
 
         });
 
-        verificarRespuesta(respuesta, "eliminar");
+        await verificarRespuesta(respuesta);
 
         if (String(inputId.value) === String(id)) {
 
@@ -521,18 +617,20 @@ async function eliminarEstudiante(id) {
 
         }
 
-        await cargarEstudiantes();
+        const listaActualizada = await cargarEstudiantes();
 
-        mostrarMensaje(
-            "Estudiante eliminado correctamente.",
-            "success"
-        );
+        if (listaActualizada) {
+
+            mostrarMensaje(
+                "Estudiante eliminado correctamente.",
+                "success"
+            );
+
+        }
 
     } catch (error) {
 
-        console.error(error);
-
-        mostrarMensaje(error.message, "danger");
+        manejarError(error);
 
     }
 
